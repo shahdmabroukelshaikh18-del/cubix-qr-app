@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cubix - QR Code Generator &amp; Scanner</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js" defer></script>
+  <script src="https://unpkg.com/html5-qrcode" defer></script>
+  <script src="./script.js" defer></script>
+</head>
+<body>
+  <div class="device-frame" id="app-shell">
+    <div id="toast-banner" class="toast-banner"></div>
+
+    <!-- 1. SPLASH -->
+    <section id="screen-splash" class="screen active centered-screen" onclick="navigateTo('screen-onboarding-4')" style="cursor:pointer;">
+      <div class="splash-content">
+        <div class="splash-cube">
+          <svg width="110" height="110" viewBox="0 0 110 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M24 34V22H36" stroke="#00b8e6" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M74 22H86V34" stroke="#1e29c4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M86 76V88H74" stroke="#1e29c4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M36 88H24V76" stroke="#00b8e6" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+            <polygon points="55,20 82,35.5 82,74.5 55,90 28,74.5 28,35.5" fill="#f5f8ff" stroke="#1e29c4" stroke-width="3" stroke-linejoin="round"/>
+            <polygon points="55,20 82,35.5 55,51 28,35.5" fill="#e0f7ff" stroke="#00b8e6" stroke-width="2.5" stroke-linejoin="round"/>
+            <polygon points="28,35.5 55,51 55,90 28,74.5" fill="#edf0ff" stroke="#1e29c4" stroke-width="2.5" stroke-linejoin="round"/>
+            <polygon points="82,35.5 55,51 55,90 82,74.5" fill="#dbe3ff" stroke="#1e29c4" stroke-width="2.5" stroke-linejoin="round"/>
+
+            <polygon points="55,36 68,43.5 68,58.5 55,66 42,58.5 42,43.5" fill="#00b8e6" fill-opacity="0.25" stroke="#1e29c4" stroke-width="2.4" stroke-linejoin="round"/>
+            <polyline points="42,43.5 55,51 68,43.5" fill="none" stroke="#1e29c4" stroke-width="2.2" stroke-linejoin="round"/>
+            <line x1="55" y1="51" x2="55" y2="66" stroke="#1e29c4" stroke-width="2.2"/>
+
+            <rect x="46" y="25" width="9" height="9" rx="1.5" fill="none" stroke="#00b8e6" stroke-width="2.2"/>
+            <rect x="49" y="28" width="3" height="3" fill="#1e29c4"/>
+
+            <rect x="33" y="45" width="9" height="9" rx="1.5" fill="none" stroke="#1e29c4" stroke-width="2.2"/>
+            <rect x="36" y="48" width="3" height="3" fill="#00b8e6"/>
+
+            <rect x="64" y="61" width="5" height="5" fill="#1e29c4"/>
+            <rect x="71" y="56" width="5" height="5" fill="#00b8e6"/>
+            <rect x="64" y="68" width="8" height="4" fill="#1e29c4"/>
+          </svg>
+        </div>
+        <h1 class="brand-wordmark">Cubix</h1>
+      </div>
+    </section>
+
+    <!-- 2. ONBOARDING 4 -->
+    <section id="screen-onboarding-4" class="screen centered-screen">
+      <div class="onboarding-body">
+        <div id="onboarding-qr-box"></div>
+        <h1 class="onboarding-title">Scan and Create</h1>
+        <p class="onboarding-sub">Scan any QR code instantly or generate custom codes in one tap</p>
+      </div>
+      <button type="button" class="btn-primary" onclick="navigateTo('screen-onboarding-6')">Next</button>
+    </section>
+
+    <!-- 3. ONBOARDING 6 -->
+    <section id="screen-onboarding-6" class="screen centered-screen">
+      <div class="onboarding-body">
+        <div class="onboarding-icon">
+          <svg width="86" height="86" viewBox="0 0 86 86" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M43 10L70 22V44C70 60.5 58.6 72.4 43 77C27.4 72.4 16 60.5 16 44V22L43 10Z" fill="#eef4ff" stroke="#1e29c4" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M31 44L39.5 52.5L56 35.5" stroke="#00b8e6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h1 class="onboarding-title">Fast &amp; Secure</h1>
+        <p class="onboarding-sub">Access your saved codes anytime and manage everything in one place</p>
+      </div>
+      <button type="button" class="btn-primary" onclick="navigateTo('screen-login')">Next</button>
+    </section>
+
+    <!-- 4. LOGIN -->
+    <section id="screen-login" class="screen">
+      <div class="screen-header">
+        <button type="button" class="back-btn" onclick="navigateTo('screen-onboarding-6')">←</button>
+        <h2>Log In</h2>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input id="login-email" type="email" placeholder="Enter your email" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div class="password-row">
+          <input id="login-pass" type="password" placeholder="Enter your password" />
+          <button type="button" onclick="toggleInputVisibility('login-pass')">👁</button>
+        </div>
+      </div>
+      <button type="button" class="btn-primary" onclick="handleAuthSubmit('login-email', 'screen-create')">Log In</button>
+      <p class="auth-switch">
+        Don't have an account?
+        <a href="#" onclick="navigateTo('screen-signup')">Sign Up</a>
+      </p>
+    </section>
+
+    <!-- 5. SIGN UP -->
+    <section id="screen-signup" class="screen">
+      <div class="screen-header">
+        <button type="button" class="back-btn" onclick="navigateTo('screen-login')">←</button>
+        <h2>Sign Up</h2>
+      </div>
+      <div class="form-group">
+        <label>Full Name</label>
+        <input id="signup-name" type="text" placeholder="Enter your full name" />
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input id="signup-email" type="email" placeholder="Enter your email" />
+      </div>
+      <button type="button" class="btn-primary" onclick="handleSignUp()">Create Account</button>
+    </section>
+
+    <!-- 6. CREATE QR -->
+    <section id="screen-create" class="screen">
+      <div class="screen-header">
+        <h2>Create QR Code</h2>
+      </div>
+
+      <div class="type-pills">
+        <button type="button" class="type-pill active" data-type="Social Media" onclick="setCreateType('Social Media')">Social Media</button>
+        <button type="button" class="type-pill" data-type="URL" onclick="setCreateType('URL')">URL</button>
+        <button type="button" class="type-pill" data-type="Wi-Fi" onclick="setCreateType('Wi-Fi')">Wi-Fi</button>
+        <button type="button" class="type-pill" data-type="Contact" onclick="setCreateType('Contact')">Contact</button>
+        <button type="button" class="type-pill" data-type="File" onclick="setCreateType('File')">File</button>
+      </div>
+
+      <div id="form-social" class="qr-form-box">
+        <div class="social-icons-row">
+          <button type="button" class="social-icon-btn active" data-platform="Facebook" onclick="selectSocialPlatform('Facebook')" title="Facebook">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.5c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.6v3.2h2.8V22h3.1z"/>
+            </svg>
+          </button>
+
+          <button type="button" class="social-icon-btn" data-platform="TikTok" onclick="selectSocialPlatform('TikTok')" title="TikTok">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M16.6 3c.5 1.8 1.8 3.1 3.6 3.6v3.1c-1.4 0-2.7-.4-3.8-1.2v6.6a5.6 5.6 0 1 1-5.6-5.6c.4 0 .8 0 1.2.1v3.2a2.5 2.5 0 1 0 1.3 2.2V3h3.7z"/>
+            </svg>
+          </button>
+
+          <button type="button" class="social-icon-btn" data-platform="Instagram" onclick="selectSocialPlatform('Instagram')" title="Instagram">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="5"/>
+              <circle cx="12" cy="12" r="4"/>
+              <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/>
+            </svg>
+          </button>
+
+          <button type="button" class="social-icon-btn" data-platform="Twitter" onclick="selectSocialPlatform('Twitter')" title="Twitter">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M22 5.8c-.7.3-1.5.5-2.3.6.8-.5 1.4-1.3 1.7-2.2-.8.5-1.6.8-2.5 1a3.9 3.9 0 0 0-6.7 3.6A11.1 11.1 0 0 1 3.1 4.7a3.9 3.9 0 0 0 1.2 5.2c-.6 0-1.2-.2-1.8-.5v.1a3.9 3.9 0 0 0 3.1 3.8c-.6.2-1.2.2-1.8.1a3.9 3.9 0 0 0 3.6 2.7A7.9 7.9 0 0 1 2 17.2 11.1 11.1 0 0 0 8 19c7.2 0 11.2-6 11.2-11.2v-.5c.8-.6 1.4-1.3 1.8-2.1z"/>
+            </svg>
+          </button>
+
+          <button type="button" class="social-icon-btn" data-platform="LinkedIn" onclick="selectSocialPlatform('LinkedIn')" title="LinkedIn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6.9 8.5H3.6V19h3.3V8.5zM5.2 4A1.9 1.9 0 1 0 5.3 7.8 1.9 1.9 0 0 0 5.2 4zM20.4 13c0-3-1.6-4.7-4-4.7-1.8 0-2.7 1-3.2 1.7V8.5H10c.1 1 0 10.5 0 10.5h3.2v-5.9c0-.3 0-.6.1-.8.3-.6.8-1.3 1.8-1.3 1.3 0 1.8 1 1.8 2.4V19H20v-6h.4z"/>
+            </svg>
+          </button>
+
+          <button type="button" class="social-icon-btn" data-platform="YouTube" onclick="selectSocialPlatform('YouTube')" title="YouTube">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.8 4.7 12 4.7 12 4.7s-5.8 0-7.6.5a2.8 2.8 0 0 0-2 2A29.3 29.3 0 0 0 2 12a29.3 29.3 0 0 0 .4 4.8 2.8 2.8 0 0 0 2 2c1.8.5 7.6.5 7.6.5s5.8 0 7.6-.5a2.8 2.8 0 0 0 2-2A29.3 29.3 0 0 0 22 12a29.3 29.3 0 0 0-.4-4.8zM10 15.1V8.9l5.2 3.1-5.2 3.1z"/>
+            </svg>
+          </button>
+        </div>
+        <div class="form-group">
+          <label>Profile Link / Username</label>
+          <input id="social-input" type="text" value="facebook.com/cubixapp" oninput="updateLiveQR()" />
+        </div>
+      </div>
+
+      <div id="form-url" class="qr-form-box" style="display:none;">
+        <div class="form-group">
+          <label>Website URL</label>
+          <input id="url-input" type="text" value="https://cubixapp.com" oninput="updateLiveQR()" />
+        </div>
+      </div>
+
+      <div id="form-wifi" class="qr-form-box" style="display:none;">
+        <div class="form-group">
+          <label>Network Name (SSID)</label>
+          <input id="wifi-ssid" type="text" value="HOME_HOT_NETWORK" oninput="updateLiveQR()" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input id="wifi-pass" type="text" value="strongP@ssword123" oninput="updateLiveQR()" />
+        </div>
+        <div class="sec-pills">
+          <button type="button" class="sec-pill active" data-sec="WPA/WPA2" onclick="setWifiSec('WPA/WPA2')">WPA/WPA2</button>
+          <button type="button" class="sec-pill" data-sec="WEP" onclick="setWifiSec('WEP')">WEP</button>
+          <button type="button" class="sec-pill" data-sec="None" onclick="setWifiSec('None')">None</button>
+        </div>
+      </div>
+
+      <div id="form-contact" class="qr-form-box" style="display:none;">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input id="contact-name" type="text" value="Daniela Garboni" oninput="updateLiveQR()" />
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input id="contact-phone" type="text" value="+1 (555) 123-4567" oninput="updateLiveQR()" />
+        </div>
+      </div>
+
+      <div id="form-file" class="qr-form-box" style="display:none;">
+        <div class="form-group">
+          <label>Select File</label>
+          <input id="file-input" type="file" onchange="handleFileSelected(this)" />
+          <div id="selected-file-name">Document_scan.Pdf</div>
+        </div>
+      </div>
+
+      <div class="live-qr-card card">
+        <div id="live-qr-container"></div>
+        <div class="qr-actions">
+          <button type="button" class="btn-secondary" onclick="downloadCurrentLiveQR()">Download PNG</button>
+          <button type="button" class="btn-primary" onclick="generateAndSaveQR()">Save QR</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. SCAN QR -->
+    <section id="screen-scan" class="screen">
+      <div class="screen-header">
+        <h2>Scan QR Code</h2>
+      </div>
+      <p id="scan-hint-label" class="scan-hint">Point Camera at QR to Scan</p>
+
+      <div class="scanner-box card">
+        <div id="camera-reader" style="display:none;"></div>
+        <div id="sample-scan-target" style="display:flex;justify-content:center;cursor:pointer;" onclick="simulateScanResult('url', 'https://example.com')"></div>
+      </div>
+
+      <input id="import-qr-file" type="file" accept="image/*" style="display:none;" onchange="handleImportQRImage(this)" />
+
+      <div class="scan-modes">
+        <button type="button" class="scan-mode-btn active" onclick="setScanMode('Scan')">Scan</button>
+        <button type="button" class="scan-mode-btn" onclick="setScanMode('My QRs')">My QRs</button>
+        <button type="button" class="scan-mode-btn" onclick="setScanMode('Import')">Import</button>
+      </div>
+
+      <div class="quick-sim-row">
+        <button type="button" class="btn-secondary" onclick="simulateScanResult('wifi')">Test Wi-Fi</button>
+        <button type="button" class="btn-secondary" onclick="simulateScanResult('contact')">Test Contact</button>
+        <button type="button" class="btn-secondary" onclick="simulateScanResult('social', 'Instagram')">Test Social</button>
+      </div>
+    </section>
+
+    <!-- 8. SCAN RESULT -->
+    <section id="screen-scan-result" class="screen">
+      <div class="screen-header">
+        <button type="button" class="back-btn" onclick="navigateTo('screen-scan')">←</button>
+        <h2>Scan Result</h2>
+      </div>
+
+      <div id="res-detail-card" class="card"></div>
+
+      <div class="card meta-card">
+        <div><strong>Scanned At:</strong> <span id="res-scanned-at"></span></div>
+        <div><strong>Type:</strong> <span id="res-type"></span></div>
+        <div><strong>Content:</strong> <span id="res-content"></span></div>
+      </div>
+
+      <div class="result-actions">
+        <button type="button" id="res-primary-btn" class="btn-primary" onclick="handleResultPrimaryAction()">Open Link</button>
+        <button type="button" id="res-secondary-btn" class="btn-secondary" onclick="handleResultSecondaryAction()">Copy URL</button>
+        <button type="button" class="btn-secondary" onclick="saveCurrentResultToHistory()">Save to History</button>
+      </div>
+    </section>
+
+    <!-- 9. HISTORY -->
+    <section id="screen-history" class="screen">
+      <div class="screen-header">
+        <h2>History</h2>
+        <button type="button" class="btn-secondary" onclick="cycleHistoryTypeFilter()">Type Filter</button>
+      </div>
+
+      <div class="form-group">
+        <input id="history-search-input" type="text" placeholder="Search history..." oninput="renderHistoryList()" />
+      </div>
+
+      <div class="filter-chips">
+        <button type="button" class="filter-chip active" data-chip="All" onclick="setHistoryChip('All')">All</button>
+        <button type="button" class="filter-chip" data-chip="Create" onclick="setHistoryChip('Create')">Create</button>
+        <button type="button" class="filter-chip" data-chip="Scan" onclick="setHistoryChip('Scan')">Scan</button>
+      </div>
+
+      <div id="history-items-container"></div>
+    </section>
+
+    <!-- 10. SETTINGS -->
+    <section id="screen-settings" class="screen settings-screen">
+      <div class="screen-header">
+        <button type="button" class="back-btn" onclick="navigateTo('screen-history')">←</button>
+        <h2>Settings</h2>
+      </div>
+
+      <div class="settings-section-label">Account</div>
+      <div class="settings-group-card">
+        <button type="button" class="settings-item" onclick="navigateTo('screen-account')">
+          <span class="settings-item-left">
+            <svg class="settings-line-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="8" r="4"/>
+              <path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>
+            </svg>
+            <span class="settings-item-title">Profile Information</span>
+          </span>
+          <span class="settings-chevron">›</span>
+        </button>
+
+        <div class="settings-divider"></div>
+
+        <button type="button" class="settings-item" onclick="navigateTo('screen-change-password')">
+          <span class="settings-item-left">
+            <svg class="settings-line-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="7.5" cy="15.5" r="4.5"/>
+              <path d="M11.3 12.2L21 2.5"/>
+              <path d="M17.5 6l2.5 2.5"/>
+              <path d="M15 8.5l2.5 2.5"/>
+            </svg>
+            <span class="settings-item-title">Change Password</span>
+          </span>
+          <span class="settings-chevron">›</span>
+        </button>
+      </div>
+
+      <div class="settings-section-label">App Preferences</div>
+      <div class="settings-group-card">
+        <button type="button" class="settings-item" onclick="cycleQrColorTheme()">
+          <span class="settings-item-left">
+            <svg class="settings-line-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 3a9 9 0 0 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12a2 2 0 0 1-2-2 2 2 0 0 1 2-2h5a4 4 0 0 0 0-8h-5z"/>
+              <circle cx="8.5" cy="9.5" r="1" fill="currentColor" stroke="none"/>
+              <circle cx="12" cy="7.5" r="1" fill="currentColor" stroke="none"/>
+              <circle cx="15.5" cy="9.5" r="1" fill="currentColor" stroke="none"/>
+            </svg>
+            <span class="settings-item-title">QR Code Colors</span>
+          </span>
+          <span class="settings-item-right">
+            <span id="qr-color-label" class="settings-value-text">Default Blue</span>
+            <span class="settings-chevron">›</span>
+          </span>
+        </button>
+
+        <div class="settings-divider"></div>
+
+        <div class="settings-item">
+          <span class="settings-item-left">
+            <svg class="settings-line-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M11 5L6 9H3v6h3l5 4V5z"/>
+              <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+              <path d="M18.5 5.5a9 9 0 0 1 0 13"/>
+            </svg>
+            <span class="settings-item-title">Scan Sound</span>
+          </span>
+          <label class="ios-switch">
+            <input id="toggle-sound" type="checkbox" checked onchange="togglePreference('sound')" />
+            <span class="ios-slider"></span>
+          </label>
+        </div>
+
+        <div class="settings-divider"></div>
+
+        <div class="settings-item">
+          <span class="settings-item-left">
+            <svg class="settings-line-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="7" y="4" width="10" height="16" rx="2.5"/>
+              <path d="M3.5 8v8"/>
+              <path d="M20.5 8v8"/>
+            </svg>
+            <span class="settings-item-title">Vibration</span>
+          </span>
+          <label class="ios-switch">
+            <input id="toggle-vibration" type="checkbox" checked onchange="togglePreference('vibration')" />
+            <span class="ios-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="settings-section-label">About &amp; Support</div>
+      <div class="settings-group-card">
+        <button type="button" class="settings-item" onclick="showToast('Privacy policy opened')">
+          <span class="settings-item-left">
+            <svg class="settings-line-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7l-5-5z"/>
+              <path d="M14 2v5h5"/>
+              <path d="M8.5 12h7"/>
+              <path d="M8.5 16h5"/>
+            </svg>
+            <span class="settings-item-title">Privacy policy</span>
+          </span>
+          <span class="settings-chevron">›</span>
+        </button>
+
+        <div class="settings-divider"></div>
+
+        <button type="button" class="settings-item" onclick="showToast('Terms of service opened')">
+          <span class="settings-item-left">
+            <svg class="settings-line-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 3l7 3v6c0 4.8-3 8.2-7 9.8-4-1.6-7-5-7-9.8V6l7-3z"/>
+              <path d="M9.5 12l2 2 3.5-3.5"/>
+            </svg>
+            <span class="settings-item-title">Terms of service</span>
+          </span>
+          <span class="settings-chevron">›</span>
+        </button>
+
+        <div class="settings-divider"></div>
+
+        <div class="settings-item settings-item-static">
+          <span class="settings-item-left">
+            <svg class="settings-line-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M20.5 13l-7.5 7.5a2.1 2.1 0 0 1-3 0L3.5 14V4h10l7 7a2.1 2.1 0 0 1 0 2z"/>
+              <circle cx="7.5" cy="8" r="1.2" fill="currentColor" stroke="none"/>
+            </svg>
+            <span class="settings-item-title">Version</span>
+          </span>
+          <span class="settings-version-text">1.2.3(Build 21)</span>
+        </div>
+      </div>
+
+      <button type="button" class="settings-logout-btn" onclick="handleLogout()">Log Out</button>
+    </section>
+
+    <!-- 11. ACCOUNT -->
+    <section id="screen-account" class="screen">
+      <div class="screen-header">
+        <button type="button" class="back-btn" onclick="navigateTo('screen-settings')">←</button>
+        <h2>Account</h2>
+      </div>
+
+      <div class="card profile-summary">
+        <div id="account-avatar-initials" class="avatar-circle">NH</div>
+        <div>
+          <div id="account-display-name" class="profile-name">Nadia Hassan</div>
+          <div id="account-display-email" class="profile-email">nadia.hassan@cubixapp.com</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div><strong>Full Name:</strong> <span id="detail-fullname"></span></div>
+        <div><strong>Email:</strong> <span id="detail-email"></span></div>
+      </div>
+
+      <div class="result-actions">
+        <button type="button" class="btn-primary" onclick="navigateTo('screen-edit-profile')">Edit Profile</button>
+        <button type="button" class="btn-secondary" onclick="navigateTo('screen-change-password')">Change Password</button>
+      </div>
+    </section>
+
+    <!-- 12. EDIT PROFILE -->
+    <section id="screen-edit-profile" class="screen">
+      <div class="screen-header">
+        <button type="button" class="back-btn" onclick="navigateTo('screen-account')">←</button>
+        <h2>Edit Profile</h2>
+      </div>
+
+      <div id="edit-avatar-initials" class="avatar-circle">NH</div>
+
+      <div class="form-group">
+        <label>Full Name</label>
+        <input id="edit-fullname" type="text" />
+      </div>
+      <div class="form-group">
+        <label>Username</label>
+        <input id="edit-username" type="text" />
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input id="edit-email" type="email" />
+      </div>
+      <div class="form-group">
+        <label>Phone</label>
+        <input id="edit-phone" type="text" />
+      </div>
+
+      <button type="button" class="btn-primary" onclick="saveProfileChanges()">Save Changes</button>
+    </section>
+
+    <!-- 13. CHANGE PASSWORD -->
+    <section id="screen-change-password" class="screen">
+      <div class="screen-header">
+        <button type="button" class="back-btn" onclick="navigateTo('screen-account')">←</button>
+        <h2>Change Password</h2>
+      </div>
+
+      <div class="form-group">
+        <label>Current Password</label>
+        <input id="curr-pass" type="password" />
+      </div>
+      <div class="form-group">
+        <label>New Password</label>
+        <input id="new-pass" type="password" />
+      </div>
+      <div class="form-group">
+        <label>Confirm New Password</label>
+        <input id="confirm-pass" type="password" />
+      </div>
+
+      <button type="button" class="btn-primary" onclick="handleChangePassword()">Update Password</button>
+    </section>
+
+    <!-- BOTTOM NAV -->
+    <nav id="bottom-nav" class="bottom-nav">
+      <button type="button" class="nav-item" data-nav="screen-create" onclick="navigateTo('screen-create')">Create</button>
+      <button type="button" class="nav-item" data-nav="screen-scan" onclick="navigateTo('screen-scan')">Scan</button>
+      <button type="button" class="nav-item" data-nav="screen-history" onclick="navigateTo('screen-history')">History</button>
+      <button type="button" class="nav-item" data-nav="screen-settings" onclick="navigateTo('screen-settings')">Settings</button>
+    </nav>
+  </div>
+</body>
+</html>
